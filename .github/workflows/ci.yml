@@ -1,0 +1,80 @@
+name: CI
+
+# Tests for the release tools in this repository.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release-tools:
+    name: Release tools (PHP ${{ matrix.php }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # 7.4: the protocol reference code must stay compatible. 8.1, 8.5: oldest and newest plugin PHP.
+        php: ["7.4", "8.1", "8.5"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: zip
+          coverage: none
+          tools: none
+
+      - name: Zip vectors (protocol/vectors/zips.json)
+        run: php zip-check/tests/run-vectors.php
+
+      - name: set-version.php
+        run: php scripts/tests/set-version.test.php
+
+      - name: next-version.sh
+        run: bash scripts/tests/next-version.test.sh
+
+      - name: Embedded copies in wp-plugin-release.yml are current
+        if: matrix.php == '8.5'
+        run: php tools/embed.php --check
+
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: actionlint (with shellcheck)
+        env:
+          VERSION: 1.7.12
+          SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          set -euo pipefail
+          file="actionlint_${VERSION}_linux_amd64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$file" "https://github.com/rhysd/actionlint/releases/download/v${VERSION}/${file}"
+          echo "$SHA256  $RUNNER_TEMP/$file" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP" actionlint
+          # plugin-checks.yml is left out until its shellcheck warnings are fixed.
+          "$RUNNER_TEMP/actionlint" -color \
+            .github/workflows/wp-plugin-release.yml \
+            .github/workflows/ci.yml \
+            .github/workflows/plugin-release.yml \
+            examples/release.yml

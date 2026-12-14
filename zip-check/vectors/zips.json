@@ -1,0 +1,171 @@
+{
+    "context": {
+        "slug": "is-demo-plugin",
+        "version": "1.4.0",
+        "update_uri_base": "https://updates.iservice.at"
+    },
+    "cases": [
+        {
+            "name": "valid",
+            "description": "Minimal valid plugin.",
+            "file": "zips/valid.zip",
+            "expect": "ok",
+            "main_file": "is-demo-plugin/is-demo-plugin.php"
+        },
+        {
+            "name": "valid_full_layout",
+            "description": "vendor/, languages/, assets/dist/ and no explicit directory entries.",
+            "file": "zips/valid_full_layout.zip",
+            "expect": "ok",
+            "main_file": "is-demo-plugin/is-demo-plugin.php"
+        },
+        {
+            "name": "valid_main_file_other_name",
+            "description": "Main file is plugin.php, not <slug>.php.",
+            "file": "zips/valid_main_file_other_name.zip",
+            "expect": "ok",
+            "main_file": "is-demo-plugin/plugin.php"
+        },
+        {
+            "name": "github_archive_folder",
+            "description": "Top folder named like a GitHub source archive.",
+            "file": "zips/github_archive_folder.zip",
+            "expect": "wrong_top_folder"
+        },
+        {
+            "name": "two_top_folders",
+            "description": "A second top-level folder.",
+            "file": "zips/two_top_folders.zip",
+            "expect": "wrong_top_folder"
+        },
+        {
+            "name": "file_at_root",
+            "description": "A file next to the plugin folder.",
+            "file": "zips/file_at_root.zip",
+            "expect": "wrong_top_folder"
+        },
+        {
+            "name": "dot_dot_path",
+            "description": "Entry escaping with \"..\".",
+            "file": "zips/dot_dot_path.zip",
+            "expect": "bad_path"
+        },
+        {
+            "name": "absolute_path",
+            "description": "Entry with an absolute path.",
+            "file": "zips/absolute_path.zip",
+            "expect": "bad_path"
+        },
+        {
+            "name": "backslash_path",
+            "description": "Entry name with a backslash.",
+            "file": "zips/backslash_path.zip",
+            "expect": "bad_path"
+        },
+        {
+            "name": "drive_letter_path",
+            "description": "Entry name with a drive letter.",
+            "file": "zips/drive_letter_path.zip",
+            "expect": "bad_path"
+        },
+        {
+            "name": "non_ascii_name",
+            "description": "Entry name with a non-ASCII character.",
+            "file": "zips/non_ascii_name.zip",
+            "expect": "bad_path"
+        },
+        {
+            "name": "symlink",
+            "description": "Entry that is a symlink.",
+            "file": "zips/symlink.zip",
+            "expect": "symlink"
+        },
+        {
+            "name": "case_duplicate",
+            "description": "Two names that differ only in case.",
+            "file": "zips/case_duplicate.zip",
+            "expect": "duplicate_entry"
+        },
+        {
+            "name": "no_main_file",
+            "description": "No top-level PHP file with a Plugin Name header.",
+            "file": "zips/no_main_file.zip",
+            "expect": "no_main_file"
+        },
+        {
+            "name": "main_file_in_subfolder",
+            "description": "The header is only in a subfolder file.",
+            "file": "zips/main_file_in_subfolder.zip",
+            "expect": "no_main_file"
+        },
+        {
+            "name": "two_main_files",
+            "description": "Two top-level files with a Plugin Name header.",
+            "file": "zips/two_main_files.zip",
+            "expect": "multiple_main_files"
+        },
+        {
+            "name": "version_mismatch",
+            "description": "Version header differs from the tag.",
+            "file": "zips/version_mismatch.zip",
+            "expect": "version_mismatch"
+        },
+        {
+            "name": "update_uri_false",
+            "description": "Update URI: false (the old value).",
+            "file": "zips/update_uri_false.zip",
+            "expect": "update_uri_mismatch"
+        },
+        {
+            "name": "update_uri_trailing_slash",
+            "description": "Update URI with a trailing slash.",
+            "file": "zips/update_uri_trailing_slash.zip",
+            "expect": "update_uri_mismatch"
+        },
+        {
+            "name": "update_uri_missing",
+            "description": "No Update URI header.",
+            "file": "zips/update_uri_missing.zip",
+            "expect": "update_uri_mismatch"
+        },
+        {
+            "name": "too_many_entries",
+            "description": "Four entries, limit lowered to 3.",
+            "file": "zips/too_many_entries.zip",
+            "expect": "too_many_entries",
+            "limits": {
+                "max_entries": 3
+            }
+        },
+        {
+            "name": "too_large_uncompressed",
+            "description": "Uncompressed size over the limit (lowered to 1000 bytes).",
+            "file": "zips/too_large_uncompressed.zip",
+            "expect": "too_large_uncompressed",
+            "limits": {
+                "max_uncompressed_bytes": 1000
+            }
+        },
+        {
+            "name": "zip_too_large",
+            "description": "Zip file over the limit (lowered to 100 bytes).",
+            "file": "zips/zip_too_large.zip",
+            "expect": "zip_too_large",
+            "limits": {
+                "max_zip_bytes": 100
+            }
+        },
+        {
+            "name": "encrypted",
+            "description": "An encrypted entry.",
+            "file": "zips/encrypted.zip",
+            "expect": "encrypted"
+        },
+        {
+            "name": "not_a_zip",
+            "description": "Random bytes.",
+            "file": "zips/not_a_zip.zip",
+            "expect": "zip_invalid"
+        }
+    ]
+}

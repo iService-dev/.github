@@ -12,6 +12,13 @@ on:
         description: Newest PHP version the plugin code is linted against.
         type: string
         default: "8.5"
+      check-release-version:
+        description: >
+          On pull requests into main, require the Version header to be one step
+          above the latest tag. Set to false for repositories released with
+          wp-plugin-release.yml, which computes the version from the tags.
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -37,7 +44,7 @@ jobs:
           fi
 
       - name: Release version
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.base_ref == 'main' }}
+        if: ${{ !cancelled() && inputs.check-release-version && github.event_name == 'pull_request' && github.base_ref == 'main' }}
         uses: iService-dev/.github/.github/actions/plugin-version@main
 
       - name: Plugin header and versions

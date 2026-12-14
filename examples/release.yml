@@ -1,0 +1,26 @@
+# Copy to .github/workflows/release.yml in each plugin repository
+# (it replaces deploy.yml). Setup and testing: docs/release-setup.md in
+# iService-dev/.github.
+#
+# Pin the reusable workflow to the full commit SHA of a tag of
+# iService-dev/.github and keep the tag as the comment; Dependabot
+# (examples/dependabot.yml) then proposes updates.
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  release:
+    uses: iService-dev/.github/.github/workflows/wp-plugin-release.yml@0000000000000000000000000000000000000000 # v1.0.0
+    # with:
+    #   npm-script-allowlist: ""   # packages whose install scripts must run

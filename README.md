@@ -2,6 +2,20 @@
 
 Shared GitHub Actions workflows.
 
+## `wp-plugin-release.yml` (new release path)
+
+Builds a plugin zip without a write token, checks it against the update
+protocol (`zip-check/`) and publishes it as an immutable release through the
+release GitHub App. The version comes from the tags and the flags `[minor]`,
+`[major]`, `[prerelease]`, `[skip release]`; nothing is committed.
+
+- Caller to copy into each plugin: [`examples/release.yml`](examples/release.yml)
+- Settings, App, environment, rulesets and the first test:
+  [`docs/release-setup.md`](docs/release-setup.md)
+
+It replaces `plugin-release.yml` and the per-repo `deploy.yml` once a
+repository has switched.
+
 ## `plugin-checks.yml`
 
 Quick checks for a WordPress plugin, in one job:
@@ -15,7 +29,8 @@ Quick checks for a WordPress plugin, in one job:
    (attached to the run for 5 days).
 4. **Release pull requests** (into `main` only) – must come from `dev`, and
    the `Version` header must be exactly one patch, minor or major step above
-   the latest `v*` tag.
+   the latest `v*` tag. Repositories released with `wp-plugin-release.yml`
+   turn the version part off with `check-release-version: false`.
 
 ### Usage
 

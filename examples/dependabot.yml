@@ -1,0 +1,13 @@
+# Copy to .github/dependabot.yml in each plugin repository. Keeps the SHA
+# pins of the reusable workflows current (needs tags on iService-dev/.github
+# and Dependabot access to that private repository, see docs/release-setup.md).
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      workflows:
+        patterns: ["*"]
